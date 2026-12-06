@@ -1,0 +1,183 @@
+/* Codex Nexus Monokai for ChatGPT Web.
+   In Stylus, set Applies to → URL on the domain → chatgpt.com. */
+
+/* ChatGPT supplies the active color-scheme on the document and on responses. */
+:root {
+  --nexus-h1: light-dark(#d81b60, #ff6188);
+  --nexus-h2: light-dark(#e56b2f, #fc9867);
+  --nexus-h3: light-dark(#b88600, #ffd866);
+  --nexus-h4: light-dark(#4f8a10, #a9dc76);
+  --nexus-h5: light-dark(#008c95, #78dce8);
+  --nexus-h6: light-dark(#7655b8, #ab9df2);
+  --nexus-bold: light-dark(#272522, #ffffff);
+  --nexus-link: var(--nexus-h5);
+  --nexus-link-hover: var(--nexus-h4);
+  --nexus-code-text: light-dark(#c2185b, #ffd866);
+  --nexus-code-bg: light-dark(#f1eee5, #221f22);
+  --nexus-quote: var(--nexus-h4);
+  --nexus-highlight: light-dark(#d4a017, #fc9867);
+  --nexus-border: light-dark(#d6d3d1, #403e41);
+  --nexus-rtl-font: Vazirmatn, Vazir, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --nexus-mono-font: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Headings and inline Markdown */
+[data-markdown-text-style="assistant-message"] h1 {
+  color: var(--nexus-h1) !important;
+  font-weight: 800 !important;
+  line-height: 1.35 !important;
+}
+
+[data-markdown-text-style="assistant-message"] h2 {
+  color: var(--nexus-h2) !important;
+  font-weight: 800 !important;
+  line-height: 1.4 !important;
+}
+
+[data-markdown-text-style="assistant-message"] h3 {
+  color: var(--nexus-h3) !important;
+  font-weight: 700 !important;
+  line-height: 1.45 !important;
+}
+
+[data-markdown-text-style="assistant-message"] h4 {
+  color: var(--nexus-h4) !important;
+  font-weight: 700 !important;
+  line-height: 1.5 !important;
+}
+
+[data-markdown-text-style="assistant-message"] h5 {
+  color: var(--nexus-h5) !important;
+  font-weight: 600 !important;
+  line-height: 1.55 !important;
+}
+
+[data-markdown-text-style="assistant-message"] h6 {
+  color: var(--nexus-h6) !important;
+  font-weight: 600 !important;
+  line-height: 1.6 !important;
+}
+
+[data-markdown-text-style="assistant-message"] :is(strong, b) {
+  color: var(--nexus-bold) !important;
+  font-weight: 800 !important;
+}
+
+[data-markdown-text-style="assistant-message"] :is(em, i) {
+  color: var(--nexus-h6) !important;
+  font-style: italic !important;
+}
+
+[data-markdown-text-style="assistant-message"] :is(h1, h2, h3, h4, h5, h6) :is(strong, b, em, i) {
+  color: inherit !important;
+}
+
+[data-markdown-text-style="assistant-message"] a[href] {
+  color: var(--nexus-link) !important;
+  text-underline-offset: 0.18em !important;
+}
+
+[data-markdown-text-style="assistant-message"] a[href]:is(:hover, :focus-visible) {
+  color: var(--nexus-link-hover) !important;
+}
+
+[data-markdown-text-style="assistant-message"] mark {
+  color: var(--nexus-highlight) !important;
+  background-color: color-mix(in srgb, var(--nexus-highlight) 18%, transparent) !important;
+  border-radius: 3px !important;
+  padding: 1px 4px !important;
+}
+
+/* Dividers, quotes and lists */
+[data-markdown-text-style="assistant-message"] hr {
+  border: 0 !important;
+  border-block-start: 1px solid var(--nexus-border) !important;
+  margin-block: 16px !important;
+}
+
+[data-markdown-text-style="assistant-message"] [data-d-component="divider"] {
+  background-color: var(--nexus-border) !important;
+}
+
+[data-markdown-text-style="assistant-message"] :is(blockquote, [data-d-component="blockquote"]) {
+  border-inline-start: 4px solid var(--nexus-quote) !important;
+  border-inline-end: 0 !important;
+  background-color: color-mix(in srgb, var(--nexus-quote) 6%, transparent) !important;
+  padding-block: 0.4rem !important;
+  padding-inline: 1rem 0.75rem !important;
+  border-radius: 4px !important;
+}
+
+[data-markdown-text-style="assistant-message"] li::marker {
+  color: var(--nexus-h3) !important;
+  font-weight: 700 !important;
+}
+
+/* The inner table wrapper keeps the site's horizontal scrolling. */
+[data-markdown-text-style="assistant-message"] [data-d-component="table"] > div:has(> table) {
+  border-radius: 6px !important;
+}
+
+[data-markdown-text-style="assistant-message"] table {
+  border-collapse: collapse !important;
+  border: 1px solid var(--nexus-border) !important;
+}
+
+[data-markdown-text-style="assistant-message"] :is(th, td) {
+  border: 1px solid var(--nexus-border) !important;
+  padding: 8px 14px !important;
+}
+
+[data-markdown-text-style="assistant-message"] th {
+  background-color: var(--nexus-code-bg) !important;
+  color: var(--nexus-bold) !important;
+  font-weight: 700 !important;
+}
+
+/* Use RTL throughout the conversation, including paragraphs with dir="auto". */
+[data-markdown-text-style="assistant-message"],
+[data-markdown-text-style="assistant-message"] [data-dil-response],
+[data-markdown-text-style="assistant-message"] [dir="auto"]:not(:where(
+  :is(
+    pre, code, [data-code-block], [data-code-block-source],
+    [data-d-component="code_block"], [data-markdown-copy="code-block"],
+    [data-diff], .cm-editor, .monaco-editor, .xterm
+  ) *
+)),
+[data-user-message-bubble] :is([dir="auto"], [dir="rtl"]),
+[data-composer-markdown][contenteditable="true"],
+[data-composer-markdown][contenteditable="true"] p {
+  direction: rtl !important;
+  text-align: right !important;
+  unicode-bidi: isolate !important;
+  font-family: var(--nexus-rtl-font) !important;
+  line-height: 1.8 !important;
+}
+
+/* Keep native inline spans marked dir="ltr" and technical surfaces LTR. */
+[data-markdown-text-style="assistant-message"] :is(
+  pre, code, kbd, samp, [data-code-block], [data-code-block-source],
+  [data-d-component="code_block"], [data-markdown-copy="code-block"],
+  [data-diff], .cm-editor, .monaco-editor, .xterm
+),
+[data-composer-markdown][contenteditable="true"] :is(pre, code) {
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: isolate !important;
+  font-family: var(--nexus-mono-font) !important;
+}
+
+[data-markdown-text-style="assistant-message"] code:not(:is(pre, [data-d-component="code_block"], [data-markdown-copy="code-block"]) code, [data-markdown-copy="code-block"]) {
+  color: var(--nexus-code-text) !important;
+  background-color: var(--nexus-code-bg) !important;
+  padding: 2px 7px !important;
+  border: 1px solid color-mix(in srgb, var(--nexus-border) 40%, transparent) !important;
+  border-radius: 6px !important;
+  font-size: 0.88em !important;
+}
+
+/* Fenced code in both the Markdown and structured response renderers. */
+[data-markdown-text-style="assistant-message"] :is(pre, [data-d-component="code_block"], [data-markdown-copy="code-block"]) {
+  background-color: var(--nexus-code-bg) !important;
+  border-radius: 8px !important;
+}
