@@ -16,6 +16,7 @@ const {
   DEFAULT_WIDGET_JS_PATH,
   applyDesktopTheme,
   extractFileFromAsar,
+  findCodexDesktopInstallation,
   findElectronMainScript,
   inspectDesktopThemeStatus,
   patchAsarSingleFile,
@@ -470,4 +471,71 @@ test("a backup from an older Desktop version is replaced instead of reused", () 
   assert.ok(!restoredHtml.includes(THEME_STYLE_ID));
   assert.equal(detectCspCorruption(restoredHtml), false);
   fs.rmSync(tmpDir, { recursive: true, force: true });
+});
+
+test("split Desktop installations patch, reapply, and restore the active renderer archive", (t) => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "codex-desktop-split-"));
+  t.after(() => fs.rmSync(tmpDir, { recursive: true, force: true }));
+  const appPath = path.join(tmpDir, "app.asar");
+  const webviewPath = path.join(tmpDir, "webview.asar");
+  const originalHash = "'sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='";
+  const html = `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' ${originalHash};"></head><body><div id="root"></div></body></html>`;
+  createMockAsar({ "package.json": JSON.stringify({ version: "26.1201.41126" }) }, appPath, true);
+  createMockAsar({ "webview/index.html": html }, webviewPath, true);
+  const originalApp = fs.readFileSync(appPath);
+  const originalWebview = fs.readFileSync(webviewPath);
+
+  const target = findCodexDesktopInstallation(appPath);
+  assert.equal(target.asarPath, webviewPath);
+  assert.equal(inspectDesktopThemeStatus(target).patched, false);
+  assert.equal(applyDesktopTheme(target).backupCreated, true);
+  assert.equal(inspectDesktopThemeStatus(target).patched, true);
+  assert.ok(extractFileFromAsar(webviewPath, "webview/index.html").includes(originalHash));
+  assert.deepEqual(fs.readFileSync(target.backupPath), originalWebview);
+  assert.equal(applyDesktopTheme(target).alreadyPatched, true);
+  const reapplied = applyDesktopTheme(target, undefined, undefined, { force: true });
+  assert.equal(reapplied.changed, true);
+  assert.equal(reapplied.backupRefreshed, false);
+  assert.ok(extractFileFromAsar(webviewPath, "webview/index.html").includes(originalHash));
+
+  assert.equal(restoreDesktopTheme(target).restoredFromBackup, true);
+  assert.deepEqual(fs.readFileSync(webviewPath), originalWebview);
+  assert.deepEqual(fs.readFileSync(appPath), originalApp);
+  assert.equal(inspectDesktopThemeStatus(target).hasBackup, false);
+
+  applyDesktopTheme(target);
+  fs.unlinkSync(target.backupPath);
+  applyDesktopTheme(target, undefined, undefined, { force: true });
+  assert.ok(extractFileFromAsar(webviewPath, "webview/index.html").includes(originalHash));
+
+  fs.unlinkSync(target.backupPath);
+  assert.equal(restoreDesktopTheme(target).restoredFromBackup, false);
+  const recoveredHtml = extractFileFromAsar(webviewPath, "webview/index.html");
+  assert.ok(recoveredHtml.includes(originalHash));
+  assert.equal([...recoveredHtml.matchAll(/sha256-/g)].length, 1);
+  assert.ok(!recoveredHtml.includes("http://127.0.0.1:*"));
+  assert.equal(inspectDesktopThemeStatus(target).patched, false);
+});
+
+test("a split renderer backup cannot restore an older Desktop build", (t) => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "codex-desktop-split-upgrade-"));
+  t.after(() => fs.rmSync(tmpDir, { recursive: true, force: true }));
+  const appPath = path.join(tmpDir, "app.asar");
+  const webviewPath = path.join(tmpDir, "webview.asar");
+
+  createMockAsar({ "package.json": '{"version":"26.1201.41126"}' }, appPath, true);
+  createMockAsar({ "webview/index.html": "<html><head></head><body>First build</body></html>" }, webviewPath, true);
+  const first = findCodexDesktopInstallation(appPath);
+  applyDesktopTheme(first);
+
+  createMockAsar({ "package.json": '{"version":"26.1205.41200"}' }, appPath, true);
+  createMockAsar({ "webview/index.html": "<html><head></head><body>Second build</body></html>" }, webviewPath, true);
+  const second = findCodexDesktopInstallation(appPath);
+  const updatedWebview = fs.readFileSync(webviewPath);
+  assert.notEqual(second.backupPath, first.backupPath);
+  assert.equal(restoreDesktopTheme(second).changed, false);
+  assert.deepEqual(fs.readFileSync(webviewPath), updatedWebview);
+  assert.equal(applyDesktopTheme(second).backupCreated, true);
+  assert.equal(restoreDesktopTheme(second).restoredFromBackup, true);
+  assert.deepEqual(fs.readFileSync(webviewPath), updatedWebview);
 });

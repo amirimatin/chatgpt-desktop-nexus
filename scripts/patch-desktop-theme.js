@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 "use strict";
 
+const path = require("node:path");
 const {
   applyDesktopTheme,
   findCodexDesktopInstallation,
@@ -57,7 +58,7 @@ function main() {
       console.log(`- Warning: Corrupted CSP detected from prior patch. Run with --force to repair.`);
     }
     if (status.integrityStale) {
-      console.log(`- Warning: app.asar integrity hash is stale, so Electron rejects the patched webview. Run with --force to repair.`);
+      console.log(`- Warning: ${path.basename(target.asarPath)} integrity hash is stale, so Electron rejects the patched webview. Run with --force to repair.`);
     }
     console.log(`- Backup exists: ${status.hasBackup ? "✓ Yes" : "✗ No"}`);
     console.log(`- Installation writable: ${status.writable ? "✓ Yes" : "✗ No (requires sudo/admin)"}`);
